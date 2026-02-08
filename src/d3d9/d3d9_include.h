@@ -7,16 +7,20 @@
 #define _WIN32_WINNT 0x0A00
 #endif
 
-#include <stdint.h>
-#include <d3d9.h>
+// Define this before including d3d9.h to prevent redefinition conflicts
+#ifdef __MINGW32__
+#define _D3DDEVINFO_RESOURCEMANAGER
+#endif
 
-//for some reason we need to specify __declspec(dllexport) for MinGW
+#include <d3d9.h>
+#include <stdint.h>
+
+// for some reason we need to specify __declspec(dllexport) for MinGW
 #if defined(__WINE__)
 #define DLLEXPORT __attribute__((visibility("default")))
 #else
 #define DLLEXPORT
 #endif
-
 
 #include "../util/com/com_guid.h"
 #include "../util/com/com_object.h"
@@ -30,8 +34,8 @@
 
 #include "../util/sync/sync_recursive.h"
 
-#include "../util/util_env.h"
 #include "../util/util_enum.h"
+#include "../util/util_env.h"
 #include "../util/util_error.h"
 #include "../util/util_flags.h"
 #include "../util/util_likely.h"
@@ -70,19 +74,15 @@
 #endif
 
 #ifndef D3DCURSOR_IMMEDIATE_UPDATE
-#define D3DCURSOR_IMMEDIATE_UPDATE             0x00000001L
+#define D3DCURSOR_IMMEDIATE_UPDATE 0x00000001L
 #endif
 
 #ifndef D3DPRESENT_FORCEIMMEDIATE
-#define D3DPRESENT_FORCEIMMEDIATE              0x00000100L
+#define D3DPRESENT_FORCEIMMEDIATE 0x00000100L
 #endif
 
 // MinGW headers are broken. Who'dve guessed?
 #ifndef _MSC_VER
-typedef struct _D3DDEVINFO_RESOURCEMANAGER
-{
-  char dummy;
-} D3DDEVINFO_RESOURCEMANAGER, * LPD3DDEVINFO_RESOURCEMANAGER;
 
 #ifndef __WINE__
 extern "C" WINUSERAPI WINBOOL WINAPI SetProcessDPIAware(VOID);
